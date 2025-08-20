@@ -20,6 +20,8 @@ function dbTypeToOpenAPI(type) {
       return { type: "string" };
     case "timestamp":
       return { type: "string", format: "date-time" };
+    case "bool":
+      return { type: "boolean" };
     default:
       return { type: "string" };
   }

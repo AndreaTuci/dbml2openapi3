@@ -5,14 +5,23 @@
         <v-card style="padding: 2rem;">
           <v-card-title>DBML → OpenAPI 3 Converter</v-card-title>
           <v-card-text>
-            <v-file-input
-              v-model="file"
-              label="Select a .dbml file"
-              accept=".dbml"
-              class="mb-4"
-              :disabled="!!dbmlText"
-              variant="outlined"
-            ></v-file-input>
+            <div
+              class="drop-zone"
+              @dragover.prevent
+              @dragenter.prevent
+              @drop.prevent="handleDrop"
+            >
+              <p v-if="!file">Drag & Drop your .dbml file here, or click to select</p>
+              <p v-else>{{ file.name }}</p>
+              <v-file-input
+                v-model="file"
+                label="Select a .dbml file"
+                accept=".dbml"
+                :disabled="!!dbmlText"
+                variant="outlined"
+                class="file-input-hidden"
+              ></v-file-input>
+            </div>
 
             <v-textarea
               v-model="dbmlText"
@@ -20,8 +29,10 @@
               rows="10"
               :disabled="!!file"
               variant="outlined"
+              class="mt-4"
             ></v-textarea>
           </v-card-text>
+
           <v-card-actions>
             <v-btn color="primary" @click="uploadFile" :disabled="!file && !dbmlText">
               Convert and Download
@@ -63,6 +74,18 @@ const errorDialog = ref(false)
 const errorMessage = ref('')
 const previewJson = ref('')
 
+const handleDrop = (event) => {
+  const droppedFiles = event.dataTransfer.files
+  if (!droppedFiles.length) return
+  const dbmlFile = Array.from(droppedFiles).find(f => f.name.endsWith('.dbml'))
+  if (dbmlFile) {
+    file.value = dbmlFile
+  } else {
+    errorMessage.value = 'Only .dbml files are accepted'
+    errorDialog.value = true
+  }
+}
+
 const uploadFile = async () => {
   if (!file.value && !dbmlText.value) return
 
@@ -82,10 +105,7 @@ const uploadFile = async () => {
       let errJson = {}
       try {
         errJson = await response.json()
-      } catch (e) {
-        console.error('Error parsing error response:', e)
-      }
-      console.error('Error response:', errJson)
+      } catch (e) {}
       throw new Error(`Conversion error: ${errJson.error || 'Unknown error'}\n`)
     }
 
@@ -115,6 +135,25 @@ const resetInputs = () => {
 </script>
 
 <style scoped>
+.drop-zone {
+  border: 2px dashed #ccc;
+  border-radius: 4px;
+  padding: 2rem;
+  text-align: center;
+  cursor: pointer;
+  position: relative;
+  background: #fafafa;
+  transition: background 0.2s;
+}
+
+.drop-zone:hover {
+  background: #f0f0f0;
+}
+
+.file-input-hidden input {
+  display: none;
+}
+
 .preview-json {
   max-height: 250px;
   overflow: auto;
