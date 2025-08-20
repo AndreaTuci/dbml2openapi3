@@ -1,0 +1,14 @@
+{
+  "name": "dbml2openapi3-backend",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "multer": "^2.0.2",
+    "@dbml/core": "3.13.9"
+  }
+}
