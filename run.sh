@@ -5,7 +5,28 @@ cd "$(dirname "$0")"
 GREEN="\033[0;32m"
 CYAN="\033[0;36m"
 YELLOW="\033[1;33m"
+RED="\033[0;31m"
 RESET="\033[0m"
+
+# Check Node version
+NODE_VERSION=$(node -v | sed 's/v//')
+NODE_MAJOR=$(echo $NODE_VERSION | cut -d. -f1)
+
+if [ "$NODE_MAJOR" -lt 20 ]; then
+    echo -e "${RED}Errore: Node.js >= 20 richiesto. Versione corrente: $NODE_VERSION${RESET}"
+    exit 1
+fi
+
+# Check and install dependencies
+install_deps() {
+    SERVICE_DIR=$1
+    if [ ! -d "$SERVICE_DIR/node_modules" ]; then
+        echo -e "${YELLOW}Installando dipendenze in $SERVICE_DIR...${RESET}"
+        cd $SERVICE_DIR
+        npm install
+        cd ..
+    fi
+}
 
 start_backend() {
     OLD_PID=$(lsof -ti:3000)
@@ -13,6 +34,8 @@ start_backend() {
         echo -e "${YELLOW}Vecchio backend (PID $OLD_PID) trovato, killo...${RESET}"
         kill -9 $OLD_PID
     fi
+
+    install_deps "backend"
 
     cd backend
     npm run start &
@@ -26,6 +49,8 @@ start_frontend() {
         echo -e "${YELLOW}Vecchio frontend (PID $OLD_PID) trovato, killo...${RESET}"
         kill -9 $OLD_PID
     fi
+
+    install_deps "frontend"
 
     cd frontend
     npm run dev &
@@ -43,7 +68,6 @@ trap cleanup INT
 
 start_backend
 start_frontend
-
 
 echo -e "\n${CYAN}Premi ${GREEN}S${CYAN} per restart backend | ${GREEN}F${CYAN} per restart frontend | Ctrl+C per uscire${RESET}\n"
 
