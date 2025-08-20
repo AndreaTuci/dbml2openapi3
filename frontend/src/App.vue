@@ -7,7 +7,7 @@
           <v-card-text>
             <v-file-input
               v-model="file"
-              label="Seleziona un file .dbml"
+              label="Select a .dbml file"
               accept=".dbml"
               class="mb-4"
               :disabled="!!dbmlText"
@@ -16,7 +16,7 @@
 
             <v-textarea
               v-model="dbmlText"
-              label="Oppure incolla il contenuto DBML"
+              label="...or paste DBML text here"
               rows="10"
               :disabled="!!file"
               variant="outlined"
@@ -24,7 +24,7 @@
           </v-card-text>
           <v-card-actions>
             <v-btn color="primary" @click="uploadFile" :disabled="!file && !dbmlText">
-              Converti e Scarica
+              Convert and Download
             </v-btn>
             <v-btn color="secondary" @click="resetInputs">
               Reset
@@ -32,9 +32,17 @@
           </v-card-actions>
         </v-card>
 
+        <v-card v-if="previewJson" class="mt-4" style="max-height: 300px; overflow: hidden; position: relative;">
+          <v-card-title>Preview JSON OpenAPI 3</v-card-title>
+          <v-card-text class="preview-json">
+            <pre>{{ previewJson }}</pre>
+            <div class="fade-bottom"></div>
+          </v-card-text>
+        </v-card>
+
         <v-dialog v-model="errorDialog" max-width="400">
           <v-card>
-            <v-card-title>Errore</v-card-title>
+            <v-card-title>Error</v-card-title>
             <v-card-text>{{ errorMessage }}</v-card-text>
             <v-card-actions>
               <v-btn color="primary" @click="errorDialog = false">Chiudi</v-btn>
@@ -53,6 +61,7 @@ const file = ref(null)
 const dbmlText = ref('')
 const errorDialog = ref(false)
 const errorMessage = ref('')
+const previewJson = ref('')
 
 const uploadFile = async () => {
   if (!file.value && !dbmlText.value) return
@@ -74,14 +83,16 @@ const uploadFile = async () => {
       try {
         errJson = await response.json()
       } catch (e) {
-        console.error('Errore nel parsing della risposta JSON:', e)
+        console.error('Error parsing error response:', e)
       }
-
-      console.error('Errore payload:', errJson)
-      throw new Error(`Errore nella conversione: ${errJson.error || 'Errore sconosciuto'}\n`)
+      console.error('Error response:', errJson)
+      throw new Error(`Conversion error: ${errJson.error || 'Unknown error'}\n`)
     }
 
     const blob = await response.blob()
+    const text = await blob.text()
+    previewJson.value = JSON.stringify(JSON.parse(text), null, 2)
+
     const url = window.URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url
@@ -99,5 +110,33 @@ const uploadFile = async () => {
 const resetInputs = () => {
   file.value = null
   dbmlText.value = ''
+  previewJson.value = ''
 }
 </script>
+
+<style scoped>
+.preview-json {
+  max-height: 250px;
+  overflow: auto;
+  background: #f5f5f5;
+  padding: 1rem 1rem 0rem 1rem;
+  border-radius: 4px;
+  font-size: 0.9rem;
+  position: relative;
+}
+
+pre {
+  margin: 0;
+  white-space: pre-wrap;
+  word-wrap: break-word;
+}
+
+.fade-bottom {
+  position: sticky;
+  bottom: 0;
+  display: block;
+  height: 5rem;
+  background: linear-gradient(rgba(245, 245, 245, 0), #f5f5f5);
+  pointer-events: none;
+}
+</style>

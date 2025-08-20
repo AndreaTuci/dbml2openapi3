@@ -13,7 +13,7 @@ NODE_VERSION=$(node -v | sed 's/v//')
 NODE_MAJOR=$(echo $NODE_VERSION | cut -d. -f1)
 
 if [ "$NODE_MAJOR" -lt 20 ]; then
-    echo -e "${RED}Errore: Node.js >= 20 richiesto. Versione corrente: $NODE_VERSION${RESET}"
+    echo -e "${RED}Error: Node.js >= 20 required. Current version: $NODE_VERSION${RESET}"
     exit 1
 fi
 
@@ -21,7 +21,7 @@ fi
 install_deps() {
     SERVICE_DIR=$1
     if [ ! -d "$SERVICE_DIR/node_modules" ]; then
-        echo -e "${YELLOW}Installando dipendenze in $SERVICE_DIR...${RESET}"
+        echo -e "${YELLOW}Installing dependencies for $SERVICE_DIR...${RESET}"
         cd $SERVICE_DIR
         npm install
         cd ..
@@ -31,7 +31,7 @@ install_deps() {
 start_backend() {
     OLD_PID=$(lsof -ti:3000)
     if [ ! -z "$OLD_PID" ]; then
-        echo -e "${YELLOW}Vecchio backend (PID $OLD_PID) trovato, killo...${RESET}"
+        echo -e "${YELLOW}Old backend (PID $OLD_PID) found, killing...${RESET}"
         kill -9 $OLD_PID
     fi
 
@@ -46,7 +46,7 @@ start_backend() {
 start_frontend() {
     OLD_PID=$(lsof -ti:5173)
     if [ ! -z "$OLD_PID" ]; then
-        echo -e "${YELLOW}Vecchio frontend (PID $OLD_PID) trovato, killo...${RESET}"
+        echo -e "${YELLOW}Old frontend (PID $OLD_PID) found, killing...${RESET}"
         kill -9 $OLD_PID
     fi
 
@@ -69,7 +69,7 @@ trap cleanup INT
 start_backend
 start_frontend
 
-echo -e "\n${CYAN}Premi ${GREEN}S${CYAN} per restart backend | ${GREEN}F${CYAN} per restart frontend | Ctrl+C per uscire${RESET}\n"
+echo -e "\n${CYAN}Press ${GREEN}S${CYAN} to restart backend | ${GREEN}F${CYAN} to restart frontend | Ctrl+C to exit${RESET}\n"
 
 while true; do
     read -n 1 key
